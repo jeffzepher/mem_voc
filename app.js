@@ -1126,6 +1126,7 @@ async function importVocabularyFile(event) {
             stubbornBtn.textContent = state.isStubbornReviewMode ? '🔥 返回全部题目' : `🔥 顽固错题 ${permanentReviewWords(true).length}`;
             stubbornBtn.setAttribute('aria-pressed', String(state.isStubbornReviewMode));
             document.getElementById('permanentReviewBar').hidden = !state.isPermanentReviewMode;
+            window.VocabRecall?.update();
             const done = state.questions.filter(q => q.result !== null).length;
             const correct = state.questions.filter(q => q.result === 'correct').length;
             document.getElementById('permanentReviewInfo').textContent =
@@ -1147,6 +1148,7 @@ async function importVocabularyFile(event) {
         let questionTimer = null;
         let timedQuestion = null;
         let questionDeadline = 0;
+        let pausedCountdown = null;
 
         function stopQuestionCountdown() {
             clearTimeout(questionTimer);
@@ -1156,6 +1158,7 @@ async function importVocabularyFile(event) {
         }
 
         function syncQuestionCountdown(q) {
+            if (document.getElementById('dailyStats').open || document.getElementById('recallDialog').open) return;
             const display = document.getElementById('questionCountdown');
             const progress = document.getElementById('questionTimeProgress');
             const label = document.getElementById('countdownLabel');
@@ -1184,7 +1187,8 @@ async function importVocabularyFile(event) {
             if (timedQuestion === q) return;
             stopQuestionCountdown();
             timedQuestion = q;
-            questionDeadline = Date.now() + QUESTION_TIME_LIMIT;
+            questionDeadline = Date.now() + (pausedCountdown?.question === q ? pausedCountdown.remaining : QUESTION_TIME_LIMIT);
+            pausedCountdown = null;
             function tick() {
                 if (timedQuestion !== q || state.questions[state.currentIndex] !== q || q.result !== null) return;
                 const remaining = questionDeadline - Date.now();
@@ -1199,6 +1203,28 @@ async function importVocabularyFile(event) {
                 questionTimer = setTimeout(tick, Math.min(200, remaining));
             }
             tick();
+        }
+
+        function openDailyStats() {
+            const dialog = document.getElementById('dailyStats');
+            if (dialog.open) return;
+            dialog.showModal();
+            pauseQuestionCountdown();
+            window.VocabDailyStats.show();
+        }
+
+        function pauseQuestionCountdown() {
+            pausedCountdown = timedQuestion ? {
+                question: timedQuestion,
+                remaining: Math.max(0, questionDeadline - Date.now())
+            } : null;
+            stopQuestionCountdown();
+        }
+
+        function resumeQuestionCountdown() {
+            const question = state.questions[state.currentIndex];
+            if (question) syncQuestionCountdown(question);
+            pausedCountdown = null;
         }
 
         let autoNextTimer = null;
@@ -1243,8 +1269,9 @@ async function importVocabularyFile(event) {
         function handleAnswer(selected, timedOut = false) {
             const q = state.questions[state.currentIndex];
             if (!q || q.result !== null) return;
+            const answeredAt = Date.now();
             // 后台标签页的计时回调可能延迟；到期后的点击也按超时处理。
-            if (timedQuestion === q && Date.now() >= questionDeadline) timedOut = true;
+            if (timedQuestion === q && answeredAt >= questionDeadline) timedOut = true;
             stopQuestionCountdown();
             q.timedOut = timedOut;
             if (timedOut) selected = null;
@@ -1262,7 +1289,17 @@ async function importVocabularyFile(event) {
                 if (wordObj && !state.errorWords.some(w => w.en === q.en)) state.errorWords.push(wordObj);
                 showAnswerToast(timedOut ? '⏱ 8 秒已到，自动判错，正确答案已标出' : '❌ 回答错误，正确答案已标出', true);
             }
+            window.VocabDailyStats?.record({
+                datasetId: activeDatasetId,
+                datasetName: activeDatasetName,
+                type: state.activeType,
+                number: state.words.findIndex(word => word.en === q.en) + 1,
+                word: q.en,
+                mode: state.isStubbornReviewMode ? 'stubborn' : state.isPermanentReviewMode ? 'permanent' : state.isReviewMode ? 'review' : 'practice',
+                result: timedOut ? 'timeout' : q.result
+            }, answeredAt);
             saveLocalState();
+            if (state.isPermanentReviewMode) window.VocabRecall?.afterAnswer(q);
             renderAll();
 
             // 只有答对才自动进入下一题；答错后停留在当前题方便看答案。
@@ -1272,7 +1309,8 @@ async function importVocabularyFile(event) {
                     state.currentIndex++;
                     renderAll();
                     saveLocalState();
-                    if (state.soundEnabled) speakCurrentWord();
+                    if (state.soundEnabled && !document.getElementById('dailyStats').open &&
+                        !document.getElementById('recallDialog').open) speakCurrentWord();
                 }, 500);
             }
         }
@@ -1307,7 +1345,7 @@ async function importVocabularyFile(event) {
                 alert('请先导入单词数据！');
                 return;
             }
-            if (confirm('确定要重置学习进度和普通错题本吗？永久错题和累计答错次数会保留。')) {
+            if (confirm('清空当前词库和词性的练习进度及普通错题本？今日统计、永久错题和累计答错次数会保留。')) {
                 try { localStorage.removeItem(storageKey()); } catch (_) {
                     alert('浏览器阻止清除本地进度，本次未重置。');
                     return;
@@ -1384,6 +1422,7 @@ async function importVocabularyFile(event) {
         //  键盘快捷键
         // ================================================================
         document.addEventListener('keydown', function(e) {
+            if (document.getElementById('recallDialog').open) return;
             if (e.key === 'ArrowLeft') goToPrev();
             if (e.key === 'ArrowRight') goToNext();
         });
@@ -1404,6 +1443,9 @@ async function importVocabularyFile(event) {
         //  启动
         // ================================================================
         document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('dailyStatsBtn').addEventListener('click', openDailyStats);
+            document.getElementById('dailyStats').addEventListener('close', resumeQuestionCountdown);
+            document.getElementById('recallDialog').addEventListener('close', resumeQuestionCountdown);
             document.getElementById('chooseVocabularyBtn').addEventListener('click', openVocabularyPicker);
             document.getElementById('chooseLocalVocabularyBtn').addEventListener('click', () => document.getElementById('vocabularyFileInput').click());
             document.getElementById('vocabularyFileInput').addEventListener('change', importVocabularyFile);

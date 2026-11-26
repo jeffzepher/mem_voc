@@ -802,3 +802,36 @@
 .vocabulary-picker-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
 .vocabulary-picker-row select { flex: 1; min-width: 180px; }
 .vocabulary-picker small { display: block; margin-top: 10px; line-height: 1.6; }
+.recall-dialog {
+    width: min(460px, calc(100% - 28px));
+    max-height: calc(100% - 28px);
+    margin: auto;
+    padding: clamp(18px, 4vw, 30px);
+    border: 1px solid #c9dcf2;
+    border-radius: 20px;
+    background: #f8fbff;
+    color: #1a2634;
+    box-shadow: 0 22px 65px #14233c65;
+    overflow-wrap: anywhere;
+}
+
+.recall-dialog::backdrop { background: #22344b; }
+.recall-dialog h2 { font-size: 18px; color: #24547e; }
+.recall-dialog p { margin-top: 12px; }
+.recall-dialog .recall-word { font-size: clamp(26px, 6vw, 38px); font-weight: 750; }
+.recall-dialog #recallMeaning { font-size: 18px; font-weight: 650; }
+.recall-example { padding: 10px 12px; border-radius: 8px; background: #eaf3fc; }
+.recall-hint { color: #475f7b; font-size: 14px; }
+.recall-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+.recall-primary {
+    padding: 8px 14px;
+    border: 0;
+    border-radius: 20px;
+    background: #245d98;
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+.recall-primary:hover { background: #194976; }
+.recall-dialog button:focus-visible { outline: 2px solid #245d98; outline-offset: 2px; }

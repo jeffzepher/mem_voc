@@ -9,7 +9,8 @@
     <meta name="apple-mobile-web-app-title" content="单词练习" />
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="apple-touch-icon" href="icons/icon-192.png">
-    <link rel="stylesheet" href="style.css?v=20261024-compact">
+    <link rel="stylesheet" href="style.css?v=20261126-recall">
+    <link rel="stylesheet" href="daily-stats.css?v=20261126">
 </head>
 <body>
 
@@ -55,10 +56,12 @@
 
         <div class="storage-notice" id="storageNotice" role="status" hidden></div>
         <div class="permanent-review-bar" id="permanentReviewBar" hidden>
+            <button class="btn-reset" id="recallDueBtn" type="button" aria-haspopup="dialog" disabled>背词待复习</button>
             <span id="permanentReviewInfo"></span>
             <button class="btn-reset" id="repeatPermanentBtn" type="button">↻ 再练一轮</button>
         </div>
         <div class="data-backup-actions">
+            <button class="daily-open" id="dailyStatsBtn" type="button" aria-haspopup="dialog" aria-controls="dailyStats">今日统计</button>
             <button class="btn-reset" id="installAppBtn" type="button">添加到桌面</button>
             <button class="btn-reset" id="chooseVocabularyBtn" type="button" aria-expanded="false" aria-controls="vocabularyPicker">选择词库 ▾</button>
             <button class="btn-reset" id="exportBackupBtn" type="button">导出备份</button>
@@ -129,7 +132,42 @@
 
     </div>
 
-    <script src="app.js?v=20261109-stubborn" defer></script>
+    <dialog class="daily-dialog" id="dailyStats" aria-labelledby="dailyTitle">
+        <header class="daily-header">
+            <h2 id="dailyTitle">今日统计</h2>
+            <form method="dialog"><button class="daily-close" aria-label="关闭统计" autofocus>×</button></form>
+        </header>
+        <div class="daily-filters">
+            <label>日期<input id="dailyDate" type="date"></label>
+            <label>词库<select id="dailyDataset"><option value="">全部词库</option></select></label>
+            <label>词性<select id="dailyType"><option value="">全部词性</option></select></label>
+            <label>练习模式<select id="dailyMode">
+                <option value="">全部模式</option>
+                <option value="practice">普通练习</option>
+                <option value="review">错题本</option>
+                <option value="permanent">永久错题</option>
+                <option value="stubborn">顽固错题</option>
+            </select></label>
+        </div>
+        <p class="daily-notice" id="dailyNotice" role="status" hidden></p>
+        <div id="dailyContent"></div>
+    </dialog>
+
+    <dialog class="recall-dialog" id="recallDialog" aria-labelledby="recallTitle">
+        <h2 id="recallTitle"></h2>
+        <p class="recall-word" id="recallWord" lang="en"></p>
+        <p id="recallMeaning"></p>
+        <p class="recall-example" id="recallExample" lang="en"></p>
+        <p class="recall-hint" id="recallHint"></p>
+        <div class="recall-actions">
+            <button class="btn-reset" id="recallLater" type="button">稍后复习</button>
+            <button class="btn-reset" id="recallMissed" type="button" hidden>没想起来</button>
+            <button class="recall-primary" id="recallNext" type="button"></button>
+        </div>
+    </dialog>
+    <script src="daily-stats.js?v=20261126-persist" defer></script>
+    <script src="recall.js?v=20261126" defer></script>
+    <script src="app.js?v=20261126-first-answer" defer></script>
     <script src="pwa.js?v=20261108" defer></script>
 
 </body>
