@@ -57,7 +57,8 @@
     }
 
     function update() {
-        if (!state.isPermanentReviewMode) return;
+        dueButton.hidden = !state.isStubbornReviewMode;
+        if (dueButton.hidden) return;
         const saved = load(storageKey());
         const count = dueWords(saved, roundComplete()).length;
         dueButton.disabled = count === 0;
@@ -162,7 +163,7 @@
     document.getElementById('recallLater').addEventListener('click', later);
     dialog.addEventListener('cancel', event => { event.preventDefault(); later(); });
     dueButton.addEventListener('click', () => {
-        if (state.isPermanentReviewMode) openDue(load(storageKey()), roundComplete());
+        if (state.isStubbornReviewMode) openDue(load(storageKey()), roundComplete());
     });
 
     window.VocabRecall = { afterAnswer, update };

@@ -1,9 +1,9 @@
 // Bump VERSION whenever the app shell or bundled vocabulary changes.
-const VERSION='20261126-persist';
+const VERSION='20261129-stubborn-recall';
 const PREFIX='mem-voc-'+new URL(self.registration.scope).pathname+'-';
 const CACHE=PREFIX+VERSION;
 const FILES=[
-    './index.html','./style.css?v=20261126-recall','./app.js?v=20261126-first-answer','./recall.js?v=20261126',
+    './index.html','./style.css?v=20261126-recall','./app.js?v=20261129-stubborn-recall','./recall.js?v=20261129-stubborn-recall',
     './daily-stats.js?v=20261126-persist','./daily-stats.css?v=20261126',
     './pwa.js?v=20261108','./manifest.webmanifest',
     './icons/icon-192.png','./icons/icon-512.png','./icons/icon-maskable-512.png',

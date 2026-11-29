@@ -1299,7 +1299,7 @@ async function importVocabularyFile(event) {
                 result: timedOut ? 'timeout' : q.result
             }, answeredAt);
             saveLocalState();
-            if (state.isPermanentReviewMode) window.VocabRecall?.afterAnswer(q);
+            if (state.isStubbornReviewMode) window.VocabRecall?.afterAnswer(q);
             renderAll();
 
             // 只有答对才自动进入下一题；答错后停留在当前题方便看答案。
